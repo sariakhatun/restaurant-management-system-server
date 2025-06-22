@@ -2,7 +2,7 @@ const express = require('express')
 const cors = require('cors');
 const app = express()
 const port = process.env.PORT || 3000
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 require('dotenv').config();
 
 //middleware
@@ -28,12 +28,101 @@ async function run() {
   try {
     // Connect the client to the server	(optional starting in v4.7)
     await client.connect();
+
+    let foodsCollection = client.db('foodDB').collection('foods')
+    let purchaseCollection = client.db('foodDB').collection('purchased')
+
+    //purchased related apis
+
+    app.get('/purchased',async(req,res)=>{
+        let email = req.query.email;
+        console.log("Fetching orders for:", email)
+        let query={
+            buyerEmail: email
+        }
+        let result = await purchaseCollection.find(query).toArray()
+        res.send(result)
+
+    })  
+
+    app.get('/purchased/:id',async(req,res)=>{
+        let id = req.params.id;
+        let result = await purchaseCollection.findOne({_id: new ObjectId(id)})
+        res.send(result)
+
+    })
+    //purchase post
+    app.post('/purchased',async(req,res)=>{
+        let purchasedFood = req.body;
+        let result = await purchaseCollection.insertOne(purchasedFood)
+        res.send(result)
+    })
+
+   app.delete('/purchased/:id',async(req,res)=>{
+        let id = req.params.id;
+        let query = {_id : new ObjectId(id)}
+        let result = await purchaseCollection.deleteOne(query);
+        res.send(result)
+    }) 
+   
+
+    //foods api
+
+    //  app.get('/foods',async(req,res)=>{
+    //     let cursor = foodsCollection.find()
+    //     let result = await cursor.toArray()
+    //     res.send(result)
+    // })
+
+    // app.get('/foods',async(req,res)=>{
+    //     let email = req.query.email;
+    //     console.log("Fetching foods for:", email)
+    //     let query={
+    //        userEmail: email
+    //     }
+    //     let result = await foodsCollection.find(query).toArray()
+    //     res.send(result)
+
+    // })  
+    app.get('/foods', async (req, res) => {
+  const email = req.query.email;
+  let query = {};
+
+  if (email) {
+    console.log("Fetching foods for:", email);
+    query.userEmail = email;
+  }
+
+  const result = await foodsCollection.find(query).toArray();
+  res.send(result);
+});
+
+
+   
+    
+    app.get('/foods/:id',async(req,res)=>{
+        let id = req.params.id;
+        let result = await foodsCollection.findOne({_id: new ObjectId(id)})
+        res.send(result)
+
+    })
+ //foods post
+    app.post('/foods', async(req,res)=>{
+        let newFood = req.body
+        console.log(newFood)
+        let result = await foodsCollection.insertOne(newFood)
+        res.send(result)
+    })
+ 
+
+
+
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
   } finally {
     // Ensures that the client will close when you finish/error
-    await client.close();
+   // await client.close();
   }
 }
 run().catch(console.dir);
