@@ -58,6 +58,8 @@ async function run() {
         res.send(result)
     })
 
+   
+
    app.delete('/purchased/:id',async(req,res)=>{
         let id = req.params.id;
         let query = {_id : new ObjectId(id)}
@@ -113,7 +115,17 @@ async function run() {
         let result = await foodsCollection.insertOne(newFood)
         res.send(result)
     })
- 
+    
+    app.put('/foods/:id',async(req,res)=>{
+        let id = req.params.id;
+        let filter = {_id : new ObjectId(id)}
+        let updatedFood = req.body
+        let updatedDoc = {
+            $set: updatedFood
+        }
+        let result = await foodsCollection.updateOne(filter,updatedDoc)
+        res.send(result)
+    })
 
 
 
