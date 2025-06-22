@@ -76,16 +76,7 @@ async function run() {
     //     res.send(result)
     // })
 
-    // app.get('/foods',async(req,res)=>{
-    //     let email = req.query.email;
-    //     console.log("Fetching foods for:", email)
-    //     let query={
-    //        userEmail: email
-    //     }
-    //     let result = await foodsCollection.find(query).toArray()
-    //     res.send(result)
-
-    // })  
+     
     app.get('/foods', async (req, res) => {
         const email = req.query.email;
         let {searchParams} = req.query
