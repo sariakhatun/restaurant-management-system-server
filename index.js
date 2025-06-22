@@ -113,8 +113,8 @@ async function run() {
   try {
     const result = await foodsCollection
       .find()
-      .sort({ purchaseCount: -1 }) // Sort by purchaseCount descending
-      .limit(6) // Limit to top 6
+      .sort({ purchaseCount: -1 }) 
+      .limit(6) 
       .toArray();
 
     res.send(result);
@@ -140,11 +140,7 @@ async function run() {
     res.status(500).send({ error: "Failed to increment purchase count" });
   }
 });
-
-
-
-   
-    
+ 
     app.get('/foods/:id',async(req,res)=>{
         let id = req.params.id;
         let result = await foodsCollection.findOne({_id: new ObjectId(id)})
