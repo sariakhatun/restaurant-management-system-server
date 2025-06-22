@@ -70,12 +70,7 @@ async function run() {
 
     //foods api
 
-    //  app.get('/foods',async(req,res)=>{
-    //     let cursor = foodsCollection.find()
-    //     let result = await cursor.toArray()
-    //     res.send(result)
-    // })
-
+    
      
     app.get('/foods', async (req, res) => {
         const email = req.query.email;
