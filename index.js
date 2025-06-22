@@ -87,17 +87,43 @@ async function run() {
 
     // })  
     app.get('/foods', async (req, res) => {
-  const email = req.query.email;
-  let query = {};
+        const email = req.query.email;
+        let {searchParams} = req.query
+        console.log('search params',searchParams)
+         let query = {};
+        if(searchParams){
+            query={
+                foodName :{$regex:searchParams,$options:'i'}
+            }
+        }
+       
 
-  if (email) {
-    console.log("Fetching foods for:", email);
-    query.userEmail = email;
-  }
+         if (email) {
+             console.log("Fetching foods for:", email);
+             query.userEmail = email;
+            }
 
-  const result = await foodsCollection.find(query).toArray();
-  res.send(result);
+         const result = await foodsCollection.find(query).toArray();
+         res.send(result);
 });
+
+    //for update purchase count
+   app.patch('/foods/purchased/:id', async (req, res) => {
+  const foodId = req.params.id;
+  console.log("Received ID for incrementing purchaseCount:", foodId);
+
+  try {
+    const result = await foodsCollection.updateOne(
+      { _id: new ObjectId(foodId) },
+      { $inc: { purchaseCount: 1 } }
+    );
+    res.send(result);
+  } catch (error) {
+    console.error("Failed to increment purchase count:", error);
+    res.status(500).send({ error: "Failed to increment purchase count" });
+  }
+});
+
 
 
    
