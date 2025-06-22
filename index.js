@@ -108,6 +108,23 @@ async function run() {
 });
 
     //for update purchase count
+
+    app.get('/topFoods', async (req, res) => {
+  try {
+    const result = await foodsCollection
+      .find()
+      .sort({ purchaseCount: -1 }) // Sort by purchaseCount descending
+      .limit(6) // Limit to top 6
+      .toArray();
+
+    res.send(result);
+  } catch (error) {
+    console.error("Failed to fetch top foods:", error);
+    res.status(500).send({ error: "Internal Server Error" });
+  }
+});
+
+
    app.patch('/foods/purchased/:id', async (req, res) => {
   const foodId = req.params.id;
   console.log("Received ID for incrementing purchaseCount:", foodId);
